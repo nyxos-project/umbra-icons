@@ -135,7 +135,7 @@ def write_manifest(s):
             "downloads": "scalable/places/folder-download.svg",
             "trash_empty": "scalable/places/user-trash.svg",
             "trash_full": "scalable/places/user-trash-full.svg",
-            "dock_apps": "scalable/apps/gnome-panel-launcher.svg",
+            "dock_apps": "scalable/apps/start-here.svg",
             "dock_security": "scalable/status/security-high.svg",
         },
         "looks": looks_list,
