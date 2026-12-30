@@ -8,7 +8,7 @@ icon's colour.
 from .glyphs import BRAND, G, LANG, label, text_width
 from .palette import colour, mix, surfaces
 
-LOOKS = ["tile", "solid", "line", "tinted", "frame", "colour"]
+LOOKS = ["tile", "solid", "line", "tinted", "frame", "colour", "prism", "chamfer", "horizon", "blade", "cyber"]
 SCALABLE = 96  # what "scalable" is drawn for
 
 
@@ -282,7 +282,124 @@ def line(spec, palette, size):
     return svg(glyph(m, col, 4, 4, k, w))
 
 
-RENDER = {"tile": tile, "solid": solid, "line": line, "tinted": tinted, "frame": frame, "colour": colour_tile}
+# ---------- Nocturne looks: Tile on bespoke dark-glass/bevel/jewel tiles ----------
+
+def _dual_accents(palette):
+    c1 = palette["accent"]
+    sw = palette.get("swatches") or {}
+    c2 = sw.get("pink") or sw.get("violet") or "#f472b6"
+    return c1, c2
+
+
+def _prism_tile(palette, accent, inner, size):
+    c1, c2 = _dual_accents(palette)
+    bg, text, light = palette["bg"], palette["text"], palette["light"]
+    t_top = "#ffffff" if light else mix(bg, text, 0.14)
+    t_bot = "#e2e6ee" if light else mix(bg, "#000000", 0.25)
+    defs = (f'<linearGradient id="t" x1="0" y1="0" x2="1" y2="1"><stop stop-color="{t_top}"/>'
+            f'<stop offset="1" stop-color="{t_bot}"/></linearGradient>'
+            f'<linearGradient id="rm" x1="0" y1="0" x2="1" y2="1"><stop stop-color="{c1}" stop-opacity="0.72"/>'
+            f'<stop offset="1" stop-color="{c2}" stop-opacity="0.65"/></linearGradient>'
+            f'<radialGradient id="g1" cx=".15" cy=".12" r=".75"><stop stop-color="{c1}" stop-opacity="0.22"/>'
+            f'<stop offset="1" stop-color="{c1}" stop-opacity="0"/></radialGradient>'
+            f'<radialGradient id="g2" cx=".88" cy=".88" r=".75"><stop stop-color="{c2}" stop-opacity="0.18"/>'
+            f'<stop offset="1" stop-color="{c2}" stop-opacity="0"/></radialGradient>')
+    body = ('<rect x="7" y="7" width="114" height="114" rx="18" fill="url(#t)"/>'
+            '<rect x="7" y="7" width="114" height="114" rx="18" fill="url(#g1)"/>'
+            '<rect x="7" y="7" width="114" height="114" rx="18" fill="url(#g2)"/>'
+            '<rect x="7.5" y="7.5" width="113" height="113" rx="17.5" fill="none" stroke="url(#rm)" stroke-width="2"/>'
+            + inner)
+    return svg(body, defs)
+
+
+def _chamfer_tile(palette, accent, inner, size):
+    c1, c2 = _dual_accents(palette)
+    bg, text, light = palette["bg"], palette["text"], palette["light"]
+    t_top = "#f8f9fc" if light else mix(bg, text, 0.13)
+    t_bot = "#dde2ec" if light else mix(bg, "#000000", 0.28)
+    defs = (f'<linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop stop-color="{t_top}"/>'
+            f'<stop offset="1" stop-color="{t_bot}"/></linearGradient>')
+    ch = "M24,7 H112 A9,9 0 0 1 121,16 V104 L104,121 H16 A9,9 0 0 1 7,112 V24 Z"
+    body = (f'<path d="{ch}" fill="url(#t)" stroke="{mix(bg, c1, 0.42)}" stroke-width="1.8"/>'
+            f'<line x1="103" y1="119" x2="119" y2="103" stroke="{c2}" stroke-width="3.5" stroke-linecap="round"/>'
+            f'<line x1="9" y1="25" x2="25" y2="9" stroke="{c1}" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.8"/>'
+            + inner)
+    return svg(body, defs)
+
+
+def _horizon_tile(palette, accent, inner, size):
+    c1, c2 = _dual_accents(palette)
+    bg, text, light = palette["bg"], palette["text"], palette["light"]
+    t_top = "#ffffff" if light else mix(bg, text, 0.10)
+    t_bot = "#d8dee9" if light else mix(bg, "#000000", 0.35)
+    defs = (f'<linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop stop-color="{t_top}"/>'
+            f'<stop offset="1" stop-color="{t_bot}"/></linearGradient>'
+            f'<radialGradient id="top" cx=".5" cy="0" r=".72"><stop stop-color="{c1}" stop-opacity="0.30"/>'
+            f'<stop offset="1" stop-color="{c1}" stop-opacity="0"/></radialGradient>'
+            f'<radialGradient id="bot" cx=".85" cy="1" r=".65"><stop stop-color="{c2}" stop-opacity="0.22"/>'
+            f'<stop offset="1" stop-color="{c2}" stop-opacity="0"/></radialGradient>')
+    body = ('<rect x="7" y="7" width="114" height="114" rx="16" fill="url(#t)"/>'
+            '<rect x="7" y="7" width="114" height="114" rx="16" fill="url(#top)"/>'
+            '<rect x="7" y="7" width="114" height="114" rx="16" fill="url(#bot)"/>'
+            '<rect x="8" y="8" width="112" height="112" rx="15" fill="none" stroke="#ffffff" stroke-opacity="0.06" stroke-width="1"/>'
+            + inner)
+    return svg(body, defs)
+
+
+def _blade_tile(palette, accent, inner, size):
+    c1, c2 = _dual_accents(palette)
+    bg, text, light = palette["bg"], palette["text"], palette["light"]
+    t_top = "#f4f6fa" if light else mix(bg, text, 0.11)
+    t_bot = "#d6dce6" if light else mix(bg, "#000000", 0.30)
+    border = "#c3cad6" if light else mix(bg, text, 0.18)
+    defs = (f'<linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop stop-color="{t_top}"/>'
+            f'<stop offset="1" stop-color="{t_bot}"/></linearGradient>'
+            f'<linearGradient id="bar" x1="0" y1="0" x2="1" y2="0"><stop stop-color="{c1}"/>'
+            f'<stop offset="1" stop-color="{c2}"/></linearGradient>')
+    body = (f'<rect x="7" y="7" width="114" height="114" rx="14" fill="url(#t)" stroke="{border}" stroke-width="1.5"/>'
+            '<rect x="26" y="13" width="76" height="4" rx="2" fill="url(#bar)" fill-opacity="0.88"/>'
+            + inner)
+    return svg(body, defs)
+
+
+def _cyber_tile(palette, accent, inner, size):
+    bg, light = palette["bg"], palette["light"]
+    j_top = mix(accent, "#ffffff", 0.72) if light else mix(bg, accent, 0.34)
+    j_bot = mix(accent, "#ffffff", 0.86) if light else mix(bg, accent, 0.14)
+    j_rim = mix(accent, "#000000", 0.10) if light else mix(accent, "#ffffff", 0.25)
+    sheen = "0.32" if light else "0.08"
+    defs = (f'<linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop stop-color="{j_top}"/>'
+            f'<stop offset="1" stop-color="{j_bot}"/></linearGradient>')
+    body = (f'<rect x="7" y="7" width="114" height="114" rx="24" fill="url(#t)" stroke="{j_rim}" stroke-opacity="0.45" stroke-width="1.8"/>'
+            f'<path d="M31 8.5h66a22 22 0 0 1 22 22v10C96 28 32 28 9 40.5v-10a22 22 0 0 1 22-22z" fill="#ffffff" fill-opacity="{sheen}"/>'
+            + inner)
+    return svg(body, defs)
+
+
+def prism(spec, palette, size):
+    return tile(spec, palette, size, _prism_tile)
+
+
+def chamfer(spec, palette, size):
+    return tile(spec, palette, size, _chamfer_tile)
+
+
+def horizon(spec, palette, size):
+    return tile(spec, palette, size, _horizon_tile)
+
+
+def blade(spec, palette, size):
+    return tile(spec, palette, size, _blade_tile)
+
+
+def cyber(spec, palette, size):
+    return tile(spec, palette, size, _cyber_tile)
+
+
+RENDER = {
+    "tile": tile, "solid": solid, "line": line, "tinted": tinted, "frame": frame, "colour": colour_tile,
+    "prism": prism, "chamfer": chamfer, "horizon": horizon, "blade": blade, "cyber": cyber,
+}
 
 
 def render(look, spec, palette, size):

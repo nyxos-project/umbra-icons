@@ -26,6 +26,11 @@ THEMES = {
     "tinted": ("Umbra-Tinted", "Umbra Tinted"),
     "frame": ("Umbra-Frame", "Umbra Frame"),
     "colour": ("Umbra-Colour", "Umbra Colour"),
+    "prism": ("Umbra-Prism", "Umbra Obsidian Prism"),
+    "chamfer": ("Umbra-Chamfer", "Umbra Chamfered Slate"),
+    "horizon": ("Umbra-Horizon", "Umbra Horizon Glow"),
+    "blade": ("Umbra-Blade", "Umbra Carbon Blade"),
+    "cyber": ("Umbra-Cyber", "Umbra Cyber Tinted"),
 }
 FIXED = [16, 22, 24, 32, 48]
 CONTEXTS = {"places": "Places", "mimetypes": "MimeTypes", "devices": "Devices", "status": "Status", "apps": "Applications"}

@@ -110,8 +110,43 @@ def resolve_palette(s, arg):
     return pal.resolve()
 
 
+def write_manifest(s):
+    """Write the dynamic icon-set manifest consumed by Nyx Settings and nyx.dock."""
+    manifest_dir = DATA / "nyx-icon-sets"
+    manifest_dir.mkdir(parents=True, exist_ok=True)
+    looks_list = []
+    prefix = f"{s.name} "
+    for look_id, (theme_dir, display_name) in s.family.themes.items():
+        if display_name == s.name:
+            label = "Tile" if look_id == "tile" else display_name
+        elif display_name.startswith(prefix):
+            label = display_name[len(prefix):]
+        else:
+            label = display_name
+        looks_list.append({"id": look_id, "label": label, "dir": theme_dir})
+    manifest = {
+        "id": s.name,
+        "command": s.prog,
+        "config": s.config,
+        "manages_dock": False,
+        "about": (f"{s.name}'s folders and files: satin tiles, solid shapes, coloured lines, tinted tiles, "
+                  "outlined frames, colour tiles, and 5 Nocturne looks (Prism, Chamfer, Horizon, Blade, Cyber)."),
+        "dock_icons": {
+            "downloads": "scalable/places/folder-download.svg",
+            "trash_empty": "scalable/places/user-trash.svg",
+            "trash_full": "scalable/places/user-trash-full.svg",
+            "dock_apps": "scalable/apps/gnome-panel-launcher.svg",
+            "dock_security": "scalable/status/security-high.svg",
+        },
+        "looks": looks_list,
+    }
+    (manifest_dir / f"{s.prog}.json").write_text(json.dumps(manifest, indent=2) + "\n")
+
+
 def do_build(s, palette, out=ICONS, quiet=False):
     counts = build.build(palette, out, family=s.family)
+    if Path(out).resolve() == ICONS.resolve():
+        write_manifest(s)
     if not quiet:
         names = ", ".join(f"{s.family.themes[k][1]} ({v})" for k, v in counts.items())
         print(f"Built {names} in {palette['name']} colours → {out}")
@@ -123,6 +158,7 @@ def use_look(s, look):
     if current and not s.owns(current) and "previous" not in data:
         data["previous"] = current
     data["look"] = look
+    data["last_look"] = look
     save_settings(s, data)
     set_icon_theme(s.family.theme_dir(look))
 
@@ -249,7 +285,8 @@ def main(s, argv=None):
             # Another icon theme was chosen (Nyx Settings does this): keep the themes and
             # their colours up to date, but stop putting this family back after theme changes.
             data = settings(s)
-            data.pop("look", None)
+            if "look" in data:
+                data["last_look"] = data.pop("look")
             save_settings(s, data)
         else:
             if not (ICONS / s.family.theme_dir(a.look)).is_dir():
