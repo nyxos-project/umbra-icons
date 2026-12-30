@@ -376,24 +376,62 @@ def _cyber_tile(palette, accent, inner, size):
     return svg(body, defs)
 
 
+def _nocturne_glyph(name, col, x, y, s, canvas_width):
+    d = G[name]
+    w = canvas_width / s
+    inner = (f'<path d="{d}" fill="{col}" fill-opacity="0.22" stroke="{col}" stroke-width="{w:.3f}" '
+             'stroke-linecap="round" stroke-linejoin="round"/>')
+    return placed(inner, x, y, s)
+
+
+def _nocturne_fg(spec, palette, size, base):
+    kind, m = spec["kind"], spec.get("mark")
+    col = spec_colour(spec, palette)
+    if not palette["light"]:
+        if col == surfaces(palette)["neutral"] or spec.get("colour") == "graphite":
+            col = "#cfd8e3"
+        else:
+            col = mix(col, "#ffffff", 0.24)
+    small = _px(size) <= 22
+    outline = _w(7.4, size, 1.8)
+    inner_w = _w(4.8, size, 1.3)
+    if kind == "folder":
+        if m == "open":
+            return base(palette, col, _nocturne_glyph("folder-open", col, 22, 20, 3.5, outline), size)
+        body = _nocturne_glyph("folder", col, 22, 20, 3.5, outline)
+        if m and not small:
+            body += mark(m, palette, 47 if not m.startswith("brand:") else 46, 52, 1.42, inner_w, col)
+        accent = palette["accent"] if m and m.startswith("brand:") else col
+        return base(palette, accent, body, size)
+    if kind == "file":
+        if m.startswith("lang:") and small:
+            return base(palette, col, mark(m, palette, 22, 22, 3.5, inner_w, col), size)
+        body = _nocturne_glyph("page", col, 21, 18, 3.6, outline)
+        if not small:
+            body += mark(m, palette, 44, 50, 1.6, inner_w, col) if not m.startswith("lang:") else \
+                mark(m, palette, 41, 44, 1.9, inner_w, col)
+        return base(palette, col, body, size)
+    return base(palette, col, _nocturne_glyph(m, col, 28, 28, 3, _w(6.8, size, 1.8)), size)
+
+
 def prism(spec, palette, size):
-    return tile(spec, palette, size, _prism_tile)
+    return _nocturne_fg(spec, palette, size, _prism_tile)
 
 
 def chamfer(spec, palette, size):
-    return tile(spec, palette, size, _chamfer_tile)
+    return _nocturne_fg(spec, palette, size, _chamfer_tile)
 
 
 def horizon(spec, palette, size):
-    return tile(spec, palette, size, _horizon_tile)
+    return _nocturne_fg(spec, palette, size, _horizon_tile)
 
 
 def blade(spec, palette, size):
-    return tile(spec, palette, size, _blade_tile)
+    return _nocturne_fg(spec, palette, size, _blade_tile)
 
 
 def cyber(spec, palette, size):
-    return tile(spec, palette, size, _cyber_tile)
+    return _nocturne_fg(spec, palette, size, _cyber_tile)
 
 
 RENDER = {
